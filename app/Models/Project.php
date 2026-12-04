@@ -20,17 +20,37 @@ class Project extends Model
 
     protected static function booted(): void
     {
-        // 1. Hapus file gambar lama saat gambar diganti/diupdate
-        static::updating(function (Project $project) {
-            if ($project->isDirty('main_image') && $project->getOriginal('main_image')) {
-                Storage::disk('public')->delete($project->getOriginal('main_image'));
+        // Hapus semua file saat project dihapus
+        static::deleted(function (self $model) {
+            $disk = Storage::disk('public');
+
+            if ($model->main_image) {
+                $disk->delete($model->main_image);
+            }
+
+            if (! empty($model->gallery)) {
+                $disk->delete($model->gallery);
             }
         });
 
-        // 2. Hapus file gambar saat record data dihapus
-        static::deleting(function (Project $project) {
-            if ($project->main_image) {
-                Storage::disk('public')->delete($project->main_image);
+        // Hapus file lama saat gambar diganti atau dikurangi
+        static::updating(function (self $model) {
+            $disk = Storage::disk('public');
+
+            // main_image: hapus yang lama kalau diganti atau dikosongkan
+            if ($model->isDirty('main_image') && $model->getOriginal('main_image')) {
+                $disk->delete($model->getOriginal('main_image'));
+            }
+
+            // gallery: hapus hanya file yang dibuang dari daftar
+            if ($model->isDirty('gallery')) {
+                $old = $model->getOriginal('gallery') ?? [];
+                $old = is_array($old) ? $old : (json_decode($old, true) ?? []);
+                $removed = array_diff($old, $model->gallery ?? []);
+
+                if (! empty($removed)) {
+                    $disk->delete($removed);
+                }
             }
         });
     }
