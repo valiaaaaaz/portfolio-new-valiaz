@@ -1,7 +1,5 @@
 ---
 deployment:
   tasks:
-    - export COREPATH=/home/valiazmy/portfolio-valiaz/
     - export PUBLICPATH=/home/valiazmy/public_html/
-    - /bin/cp -Rf app bootstrap config database resources routes artisan composer.json composer.lock $COREPATH
     - /bin/cp -Rf public/* $PUBLICPATH
