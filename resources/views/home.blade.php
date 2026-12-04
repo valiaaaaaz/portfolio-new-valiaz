@@ -145,7 +145,7 @@
 <section id="contact" class="contact">
     <div class="container">
 
-        <h2 class="section-title">{{ $profile?->order_title ?? 'Order' }}</h2>
+        <h2 class="section-title">{{ $profile?->order_title ?? 'Order ' }}</h2>
         <p class="contact-subtitle">{{ $profile?->order_subtitle }}</p>
 
         <div class="contact-cards">
