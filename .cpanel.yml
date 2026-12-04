@@ -2,3 +2,13 @@
 deployment:
   tasks:
     - export DEPLOYPATH=/home/valiazmy/public_html/
+    # 1. Salin file tanpa menimpa .env dan isi storage di server
+    - /bin/rsync -av --exclude='.git' --exclude='.cpanel.yml' --exclude='node_modules' --exclude='.env' --exclude='storage/*' ./ $DEPLOYPATH
+    # 2. Jalankan composer langsung di folder tujuan
+    - /usr/local/bin/composer install --no-dev --optimize-autoloader --working-dir=$DEPLOYPATH
+    # 3. Set permission
+    - /bin/chmod -R 775 ${DEPLOYPATH}storage ${DEPLOYPATH}bootstrap/cache
+    # 4. Jalankan artisan dengan path lengkap
+    - /usr/local/bin/php ${DEPLOYPATH}artisan config:cache
+    - /usr/local/bin/php ${DEPLOYPATH}artisan route:cache
+    - /usr/local/bin/php ${DEPLOYPATH}artisan view:cache
