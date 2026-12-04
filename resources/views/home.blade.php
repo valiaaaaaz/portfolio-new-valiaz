@@ -23,7 +23,7 @@
                 <li><a href="#home">Home</a></li>
                 <li><a href="#about">About Me</a></li>
                 <li><a href="#projects">Project</a></li>
-                <li><a href="#socmed">Sosial Media</a></li>
+                <li><a href="#socmed">Sosial Media Testing aja</a></li>
                 <li><a href="#contact">Contact</a></li>
             </ul>
             <button class="hamburger" id="hamburger" aria-label="Menu">
