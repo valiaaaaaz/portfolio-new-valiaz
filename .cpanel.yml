@@ -6,4 +6,3 @@ deployment:
     - /bin/cp -R public/css $DEPLOYPATH 2>/dev/null || :
     - /bin/cp -R public/js $DEPLOYPATH 2>/dev/null || :
     - /bin/cp -R public/images $DEPLOYPATH 2>/dev/null || :
-    - /bin/cp public/favicon.ico $DEPLOYPATH 2>/dev/null || :
