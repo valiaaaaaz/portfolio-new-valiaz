@@ -2,6 +2,3 @@
 deployment:
   tasks:
     - export DEPLOYPATH=/home/valiazmy/public_html/
-    - /bin/cp -R public/build $DEPLOYPATH
-    - /bin/cp -R public/css $DEPLOYPATH
-    - /bin/cp -R public/js $DEPLOYPATH
