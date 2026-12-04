@@ -1,5 +1,5 @@
 ---
 deployment:
   tasks:
-    - export DEPLOYPATH=/home/valiazmy/public_html/
+    - export DEPLOYPATH=/home/valiazmy/portfolio-valiaz/
     - /bin/cp -R * $DEPLOYPATH
