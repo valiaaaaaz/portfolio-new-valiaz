@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
 class Profile extends Model
 {
@@ -19,4 +20,19 @@ class Profile extends Model
         'typewriter_texts' => 'array',
         'service_texts' => 'array',
     ];
+
+    protected static function booted(): void
+    {
+        static::deleted(function (self $model) {
+            if ($model->profile_image) {
+                Storage::disk('public')->delete($model->profile_image);
+            }
+        });
+
+        static::updating(function (self $model) {
+            if ($model->isDirty('profile_image') && $model->getOriginal('profile_image')) {
+                Storage::disk('public')->delete($model->getOriginal('profile_image'));
+            }
+        });
+    }
 }
