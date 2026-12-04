@@ -17,7 +17,7 @@ class ProfileForm
                 FileUpload::make('profile_image')
                     ->label('Foto profil')
                     ->image()
-                    ->disk('uploads')
+                    ->disk('public')
                     ->directory('profile')
                     ->visibility('public')
                     ->columnSpanFull(),

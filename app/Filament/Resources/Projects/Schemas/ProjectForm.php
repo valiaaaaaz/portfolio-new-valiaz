@@ -40,7 +40,7 @@ class ProjectForm
                             ->label('Gambar utama')
                             ->image()
                             ->imageEditor()
-                            ->disk('uploads')
+                            ->disk('public')
                             ->directory('projects')
                             ->visibility('public')
                             ->required(),
@@ -50,7 +50,7 @@ class ProjectForm
                             ->multiple()
                             ->reorderable()
                             ->panelLayout('grid')
-                            ->disk('uploads')
+                            ->disk('public')
                             ->directory('projects')
                             ->visibility('public'),
                     ])

@@ -58,7 +58,7 @@
         <div class="container">
             <div class="hero-content">
                 <div class="profile-image">
-                    <img src="{{ $profile?->profile_image ? asset('uploads/'.$profile->profile_image) : asset('images/profile.png') }}" alt="Profile">
+                    <img src="{{ $profile?->profile_image ? asset('storage/'.$profile->profile_image) : asset('images/profile.png') }}" alt="Profile">
                 </div>
                 <h1 class="fade-in">{{ $profile?->greeting ?? 'Halo, Saya' }} {{ $profile?->name_main ?? 'App' }}<span class="text-gradient-blue">{{ $profile?->name_accent ?? 'dod' }}</span></h1>
                 <p class="fade-in-delay"><span id="typewriter"></span><span class="cursor">|</span></p>
@@ -118,12 +118,12 @@
             </div>
             <div class="project-media">
                 <div class="main-image">
-                    <img src="{{ asset('uploads/'.$project->main_image) }}" alt="{{ $project->title }}" class="clickable-image">
+                    <img src="{{ asset('storage/'.$project->main_image) }}" alt="{{ $project->title }}" class="clickable-image">
                 </div>
                 <div class="thumbnail-gallery">
                     @foreach ($project->gallery ?? [] as $img)
                         <div class="thumb-image">
-                            <img src="{{ asset('uploads/'.$img) }}" alt="{{ $project->title }}" class="clickable-image">
+                            <img src="{{ asset('storage/'.$img) }}" alt="{{ $project->title }}" class="clickable-image">
                         </div>
                     @endforeach
                 </div>

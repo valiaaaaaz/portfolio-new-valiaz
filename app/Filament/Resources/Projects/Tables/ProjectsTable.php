@@ -20,7 +20,7 @@ class ProjectsTable
             ->columns([
                 ImageColumn::make('main_image')
                     ->label('Gambar')
-                    ->disk('uploads')
+                    ->disk('public')
                     ->imageHeight(64)
                     ->visibility('public')
                     ->square(),

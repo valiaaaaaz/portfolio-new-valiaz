@@ -15,7 +15,7 @@ class ProfilesTable
             ->columns([
                 ImageColumn::make('profile_image')
                     ->label('Foto')
-                    ->disk('uploads')
+                    ->disk('public')
                     ->visibility('public')
                     ->circular(),
                 TextColumn::make('name_main')

@@ -19,7 +19,7 @@ class LatestProjects extends TableWidget
         return $table
             ->query(fn () => Project::query()->latest()->limit(5))
             ->columns([
-                ImageColumn::make('main_image')->label('Gambar')->disk('uploads')->square(),
+                ImageColumn::make('main_image')->label('Gambar')->disk('public')->square(),
                 TextColumn::make('title')->label('Judul'),
                 TextColumn::make('tag')->badge(),
                 TextColumn::make('created_at')->label('Dibuat')->since(),
