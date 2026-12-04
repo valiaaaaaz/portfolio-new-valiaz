@@ -82,6 +82,14 @@ class ProfileForm
                     ->label('Sosial Media - kalimat pengantar')
                     ->rows(3)
                     ->columnSpanFull(),
+                TagsInput::make('service_texts')
+                    ->label('Layanan yang ditawarkan')
+                    ->helperText('Ketik teks lalu tekan Enter. Tiap teks akan tampil bergantian.')
+                    ->columnSpanFull(),
+                TextInput::make('footer_text')
+                    ->label('Footer - teks')
+                    ->default('© 2026 Valiaz. All rights reserved.'),
+
             ]);
     }
 }

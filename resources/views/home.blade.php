@@ -151,7 +151,7 @@
         <div class="contact-cards">
             <div class="contact-card">
                 <div class="contact-card-icon discord-icon">
-                    {{-- SVG Discord kamu yang lama tetap dipakai di sini --}}
+                    <span class="discord-icon"><i class="fa-brands fa-discord"></i></span>
                 </div>
                 <h3>{{ $profile?->order_card_title ?? 'Order Now' }}</h3>
                 <p>{{ $profile?->order_card_text }}</p>
@@ -204,7 +204,7 @@
                 <div class="footer-links">
                     <div class="footer-col">
                         <h4>Navigasi</h4>
-                        <ul>
+                        <ul class="footer-nav-list">
                             <li><a href="#home">Home</a></li>
                             <li><a href="#about">Tentang Saya</a></li>
                             <li><a href="#projects">Project</a></li>
@@ -216,10 +216,9 @@
                     <div class="footer-col">
                         <h4>Layanan</h4>
                         <ul>
-                            <li>Map Building</li>
-                            <li>Environment Design</li>
-                            <li>Lighting & FX</li>
-                            <li>Custom Commission</li>
+                            @foreach ($profile?->service_texts ?? [] as $service)
+                                <li>{{ $service }}</li>
+                            @endforeach
                         </ul>
                     </div>
 
@@ -242,7 +241,7 @@
             <div class="footer-divider"></div>
 
             <div class="footer-bottom">
-                <p>&copy; 2026 Roblox Map Builder — Reahan Aldi Pangestu. All rights reserved.</p>
+                <p>{{ $profile?->footer_text }}</p>
                 <p>Made with love for Roblox Community</p>
             </div>
         </div>
@@ -257,8 +256,8 @@
                     <img src="profile 3.png" alt="Appdod">
                 </div>
                 <div>
-                    <div class="chat-popup-name">Appdod</div>
-                    <div class="chat-popup-status">Map Builder</div>
+                    <div class="chat-popup-name">{{ $profile?->name_main }}{{ $profile->name_accent }} </div>
+                    <div class="chat-popup-status">Scripter</div>
                 </div>
                 <button class="chat-popup-close" id="chatClose" aria-label="Close">✕</button>
             </div>

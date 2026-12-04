@@ -23,6 +23,8 @@ return new class extends Migration
             $table->string('button_secondary_url')->nullable();
             $table->text('about_paragraph_1')->nullable();
             $table->text('about_paragraph_2')->nullable();
+            $table->text('footer_text')->nullable();
+            $table->json('service_texts')->nullable();
             $table->timestamps();
         });
     }
