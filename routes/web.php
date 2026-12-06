@@ -6,9 +6,9 @@ use Illuminate\Support\Facades\Storage;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
-Route::get('/storage/{path}', function ($path) {
+Route::get('/images/{path}', function ($path) {
 
-    $file = storage_path('app/public/' . $path);
+    $file = storage_path('app/public/images' . $path);
 
     if (!file_exists($file)) {
         abort(404);
