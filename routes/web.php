@@ -15,3 +15,11 @@ Route::get('/storage/{path}', function ($path) {
     return response()->file($file);
 
 })->where('path', '.*');
+
+Route::get('/storage-test', function () {
+    return response()->json([
+        'message' => 'Storage route berhasil dibaca Laravel',
+        'file_exists' => Storage::disk('public')->exists('images/sponsor.png'),
+        'storage_path' => Storage::disk('public')->path('images/sponsor.png'),
+    ]);
+});
