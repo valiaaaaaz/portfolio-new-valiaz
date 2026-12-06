@@ -8,18 +8,10 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 
 Route::get('/storage/{path}', function ($path) {
 
-    abort_unless(Storage::disk('public')->exists($path), 404);
+    $file = base_path('storage/app/public/' . $path);
 
-    $file = Storage::disk('public')->path($path);
+    abort_unless(is_file($file), 404);
 
     return response()->file($file);
 
 })->where('path', '.*');
-
-Route::get('/storage-test', function () {
-    return response()->json([
-        'message' => 'Storage route berhasil dibaca Laravel',
-        'file_exists' => Storage::disk('public')->exists('images/sponsor.png'),
-        'storage_path' => Storage::disk('public')->path('images/sponsor.png'),
-    ]);
-});
