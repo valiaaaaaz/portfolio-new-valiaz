@@ -188,7 +188,7 @@
 <section class="support-section">
     <h5>DI DUKUNG OLEH</h5>
     <div class="support-logo">
-        <img src="sponsor 2.png" alt="Supported By">
+        <img src="{{ asset('storage/images/sponsor.png') }}" alt="Supported By">
     </div>
 </section>
 

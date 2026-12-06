@@ -17,7 +17,7 @@ class Project extends Model
         'gallery' => 'array',
         'is_published' => 'boolean',
     ];
-
+    
     protected static function booted(): void
     {
         // Hapus semua file saat project dihapus
