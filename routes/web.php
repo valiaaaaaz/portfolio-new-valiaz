@@ -10,7 +10,7 @@ Route::get('/storage/{path}', function ($path) {
 
     $file = storage_path('app/public/' . $path);
 
-    if (!is_file($file)) {
+    if (!file_exists($file)) {
         abort(404);
     }
 
