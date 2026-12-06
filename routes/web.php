@@ -8,11 +8,16 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 
 Route::get('/storage/{path}', function ($path) {
 
-    $file = base_path('storage/app/public/' . $path);
+    $file = storage_path('app/public/' . $path);
 
-    abort_unless(is_file($file), 404);
+    if (!is_file($file) || !is_readable($file)) {
+        abort(404);
+    }
 
-    return response()->file($file);
+    return response()->file($file, [
+        'Content-Type' => mime_content_type($file),
+        'Cache-Control' => 'public, max-age=86400',
+    ]);
 
 })->where('path', '.*');
 
