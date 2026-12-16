@@ -41,8 +41,7 @@ class GameMasterController extends Controller
         $introDone = $room->events()->where('event_type', 'gm_intro_night_done')->exists();
         $nightResolved = $room->events()->where('event_type', 'night_result:' . $room->night_no)->exists();
         $pending = $room->pending_elimination_id ? $room->players()->find($room->pending_elimination_id) : null;
-        $votesCount = GameVote::where('room_id', $room->id)
-            ->where('voting_round', $room->voting_round)->count();
+        $votes = $this->currentVotes($room);
 
         $nightActions = GameAction::with(['actor', 'target'])->where('room_id', $room->id)
             ->where('night_no', $room->night_no)->get();
@@ -71,7 +70,8 @@ class GameMasterController extends Controller
             'introDone' => $introDone,
             'nightResolved' => $nightResolved,
             'pending' => $pending,
-            'votesCount' => $votesCount,
+            'votes' => $votes,
+            'votesCount' => $votes->count(),
             'lastNightEvent' => $room->events()->where('event_type', 'night_result:' . $room->night_no)->latest('id')->first(),
             'seconds' => $room->timer->remaining(),
             'nightStep' => $nightStep,
@@ -195,6 +195,13 @@ class GameMasterController extends Controller
             'phase' => 'required|in:night,day,voting',
             'seconds' => 'required|integer|min:1|max:10800',
         ]);
+
+        // Hari pertama (setelah malam pengenalan) tidak ada voting.
+        abort_if(
+            $data['phase'] === 'voting' && (int) $room->night_no === 1,
+            403,
+            'Tidak ada voting pada hari pertama.'
+        );
 
         DB::transaction(function () use ($room, $data) {
             $locked = Room::whereKey($room->id)->lockForUpdate()->firstOrFail();
@@ -475,9 +482,18 @@ class GameMasterController extends Controller
     {
         $room = Room::forAdmin($code);
 
+        $votes = $this->currentVotes($room);
+
         return response()->json([
-            'count' => GameVote::where('room_id', $room->id)->where('voting_round', $room->voting_round)->count(),
+            'count' => $votes->count(),
+            'html' => view('werewolf.admin._vote_rows', ['votes' => $votes])->render(),
         ]);
+    }
+
+    private function currentVotes(Room $room)
+    {
+        return GameVote::with(['voter', 'target'])->where('room_id', $room->id)
+            ->where('voting_round', $room->voting_round)->orderBy('id')->get();
     }
 
     // ---- akhir -------------------------------------------------------------

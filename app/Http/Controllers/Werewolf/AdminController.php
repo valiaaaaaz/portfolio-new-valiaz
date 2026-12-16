@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Werewolf;
 
+use App\Models\Werewolf\GameVote;
 use App\Http\Controllers\Controller;
 use App\Models\Werewolf\Role;
 use App\Models\Werewolf\Room;
@@ -89,6 +90,103 @@ class AdminController extends Controller
             'assigned' => $room->assignments()->with(['player', 'role'])->get(),
         ]);
     }
+
+
+    /**
+     * Layar publik khusus proyektor. Tetap berada di middleware admin agar
+     * data room tidak dapat diintip oleh pihak yang hanya mengetahui kode room.
+     */
+    public function projector(string $code)
+    {
+        $room = Room::forAdmin($code);
+        return view('werewolf.admin.projector', ['room' => $room]);
+    }
+
+    /** Snapshot ringan untuk sinkronisasi layar proyektor secara offline/LAN. */
+
+
+    public function projectorState(string $code)
+    {
+        $room = Room::forAdmin($code)->load('timer');
+
+        $timer = $room->timer;
+
+        $players = $room->players();
+
+        $alive = (clone $players)->where('is_alive', true)->count();
+        $total = (clone $players)->count();
+
+        // Ambil suara pada ronde voting yang sedang berlangsung.
+        $votes = GameVote::with(['voter', 'target'])
+            ->where('room_id', $room->id)
+            ->where('voting_round', $room->voting_round)
+            ->orderBy('id')
+            ->get();
+
+        // Ambil daftar pemain yang memiliki role Mayor.
+        $mayors = $room->assignments()
+            ->whereHas('role', fn ($q) => $q->where('key', 'mayor'))
+            ->pluck('player_id');
+
+        // Kelompokkan suara berdasarkan pemain yang dipilih.
+        $voteResults = $votes
+            ->groupBy('target_player_id')
+            ->map(function ($group) use ($mayors) {
+                return [
+                    'name' => optional($group->first()->target)->name ?? 'Pemain',
+                    'votes' => $group->sum(function ($vote) use ($mayors) {
+                        return $mayors->contains($vote->voter_player_id) ? 2 : 1;
+                    }),
+                ];
+            })
+            ->sortByDesc('votes')
+            ->values()
+            ->all();
+
+        $event = $room->events()->latest('id')->first();
+
+        return response()->json([
+            'room' => [
+                'name' => $room->name,
+                'code' => $room->code,
+                'status' => $room->status,
+                'night' => (int) $room->night_no,
+                'winner' => $room->winner,
+                'winner_label' => $room->winnerLabel(),
+                'announcement' => $room->announcement,
+            ],
+
+            'phase' => $timer->phase_name,
+            'phase_label' => $timer->label(),
+
+            'timer' => [
+                'status' => $timer->status,
+                'remaining' => $timer->remaining(),
+                'ends_at' => $timer->ends_at?->timestamp,
+            ],
+
+            'players' => [
+                'alive' => $alive,
+                'total' => $total,
+            ],
+
+            'voting' => [
+                'open' => (bool) $room->voting_open,
+                'count' => $votes->count(),
+                'results' => $voteResults,
+                'revote' => (bool) $room->is_revote,
+            ],
+
+            'event' => $event ? [
+                'id' => $event->id,
+                'type' => $event->event_type,
+            ] : null,
+
+            'updated_at' => now()->timestamp,
+        ]);
+    }
+
+
 
     public function players(string $code)
     {

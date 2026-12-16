@@ -6,6 +6,15 @@
 <main class="max-w-5xl mx-auto p-4 space-y-4">
     @include('werewolf.admin._flash')
     <div class="py-3"><p class="eyebrow mb-2">Ruang tunggu</p><h1 class="text-3xl font-bold text-white">Kumpulkan warga</h1><p class="text-slate-400 mt-2">Bagikan kode atau tautan undangan kepada pemain.</p></div>
+    <div class="card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+            <p class="eyebrow">Mode layar besar</p>
+            <h2 class="text-xl font-semibold text-white mt-1">Werewolf Projector</h2>
+            <p class="text-sm text-slate-400 mt-1">Buka layar sinematik di tab baru, lalu tekan F11 dan extend ke proyektor.</p>
+        </div>
+        <a href="{{ route('werewolf.admin.projector', $room->code) }}" target="_blank" rel="noopener"
+           class="btn btn-primary shrink-0">▣ Buka layar proyektor ↗</a>
+    </div>
     <div class="card text-center space-y-3">
         <div class="text-sm text-slate-400">Kode room</div>
         <div class="font-display text-5xl sm:text-6xl font-black tracking-[0.3em] text-amber-200">{{ $room->code }}</div>

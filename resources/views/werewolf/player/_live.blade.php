@@ -78,14 +78,6 @@
                 @elseif($room->voting_open)
                     <p class="text-sm text-slate-400">Pemain mati tidak dapat voting.</p>
                 @endif
-                <div class="text-sm">
-                    <div class="text-slate-400 mb-1">Siapa memilih siapa:</div>
-                    @forelse($votes as $v)
-                        <div>{{ $v->voter->name }} → <b>{{ $v->target->name }}</b></div>
-                    @empty
-                        <div class="text-slate-500">Belum ada suara.</div>
-                    @endforelse
-                </div>
             </div>
         @endif
 

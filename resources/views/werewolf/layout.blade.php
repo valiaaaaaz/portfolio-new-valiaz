@@ -42,15 +42,24 @@
     // Polling sederhana: ganti isi #target dengan html dari server. Mengembalikan fungsi refresh.
     function livePoll(url, target, onData, ms = 3000) {
         const el = document.getElementById(target);
-        let t;
-        const tick = async () => {
+        let t, last, seq = 0;
+        const tick = async (force) => {
             clearTimeout(t);
+            const mine = ++seq;
             try {
                 const r = await fetch(url, {headers: {Accept: 'application/json'}});
-                if (r.ok) { const j = await r.json(); el.innerHTML = j.html; if (onData) onData(j); }
+                if (r.ok) {
+                    const j = await r.json();
+                    if (mine !== seq) return; // respons lama, abaikan
+                    // Jam server selalu berubah; abaikan agar tombol tidak diganti tanpa perlu.
+                    const key = j.html.replace(/data-now="\d+"/, '').replace(/(data-remaining="\d+">)[^<]*/, '$1');
+                    if (force === true || key !== last) { el.innerHTML = j.html; last = key; }
+                    if (onData) onData(j);
+                }
             } catch (e) {}
-            t = setTimeout(tick, ms);
+            if (mine === seq) t = setTimeout(tick, ms);
         };
+        tick.stop = () => { seq++; clearTimeout(t); };
         t = setTimeout(tick, ms);
         return tick;
     }

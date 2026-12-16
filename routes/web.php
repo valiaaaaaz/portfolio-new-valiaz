@@ -54,6 +54,8 @@ Route::prefix('werewolf')->name('werewolf.')->group(function () {
         // Lobby + jumlah role per room
         Route::get('/room/{code}/admin', [AdminController::class, 'lobby'])->name('lobby');
         Route::get('/room/{code}/admin/players', [AdminController::class, 'players'])->name('players');
+        Route::get('/room/{code}/projector', [AdminController::class, 'projector'])->name('projector');
+        Route::get('/room/{code}/projector/state', [AdminController::class, 'projectorState'])->name('projector.state');
         Route::get('/room/{code}/roles', [AdminController::class, 'roles'])->name('roles'); // redirect ke lobby
         Route::post('/room/{code}/roles', [AdminController::class, 'saveRoles'])->name('roles.save');
         Route::post('/room/{code}/roles/reset', [AdminController::class, 'resetRoles'])

@@ -20,7 +20,9 @@
         'finished' => ['08', 'Permainan selesai'],
     ][$step] ?? ['00', 'Permainan'];
 @endphp
-<main class="max-w-3xl mx-auto p-4 sm:p-6 space-y-4 text-slate-100">
+<div id="gm-wrap" data-open="0" class="max-w-6xl mx-auto lg:flex lg:items-start lg:gap-4 lg:px-4">
+@include('werewolf.admin._player_list')
+<main class="flex-1 min-w-0 max-w-3xl mx-auto p-4 sm:p-6 space-y-4 text-slate-100">
     @include('werewolf.admin._flash')
 
     <header class="flex items-center justify-between gap-3">
@@ -90,24 +92,42 @@
             </form>
 
         @elseif($step === 'day')
+            @php $firstDay = (int) $room->night_no === 1; @endphp
             <div>
-                <p class="text-xs uppercase tracking-widest text-amber-300">Pagi · Diskusi</p>
+                <p class="text-xs uppercase tracking-widest text-amber-300">Pagi{{ $firstDay ? ' pertama' : '' }} · Diskusi</p>
                 <h2 class="text-2xl font-bold mt-1">Warga desa, silakan berdiskusi</h2>
                 <p class="text-slate-300 mt-2">Bacakan instruksi, lalu biarkan pemain berdiskusi. Moderator dapat mengakhiri diskusi kapan saja.</p>
             </div>
             <blockquote class="rounded-xl bg-amber-400/10 border border-amber-300/20 p-4 text-lg">“Matahari telah terbit. Kalian memiliki waktu untuk berdiskusi dan mencari tahu siapa yang patut dicurigai. Silakan mulai berdiskusi.”</blockquote>
+            @if($firstDay)
+                <div class="rounded-xl bg-indigo-400/10 border border-indigo-300/20 p-3 text-sm text-indigo-100">Hari pertama: <b>tidak ada voting</b>. Setelah diskusi selesai, permainan langsung lanjut ke malam berikutnya.</div>
+            @endif
             <div class="rounded-xl bg-slate-950/60 p-4 text-center">
                 <p class="text-xs uppercase tracking-widest text-slate-400">Sisa waktu diskusi</p>
                 <div id="gm-clock" data-seconds="{{ $seconds }}" data-running="{{ $timer->status === 'running' ? '1' : '0' }}" class="text-5xl font-bold tabular-nums mt-1">{{ $clock }}</div>
             </div>
             <form method="POST" action="{{ route('werewolf.admin.game-master.advance', $room->code) }}" class="space-y-2">@csrf
-                <input type="hidden" name="phase" value="voting">
-                <label class="block text-sm text-slate-300">Durasi voting (detik)
-                    <input class="input mt-1 w-full" type="number" name="seconds" min="1" max="3600" value="60" required>
-                </label>
-                <button class="btn btn-primary w-full">Akhiri diskusi · Mulai voting</button>
+                @if($firstDay)
+                    <input type="hidden" name="phase" value="night">
+                    <label class="block text-sm text-slate-300">Durasi aksi malam (detik)
+                        <input class="input mt-1 w-full" type="number" name="seconds" min="1" max="1800" value="30" required>
+                    </label>
+                    <button class="btn btn-primary w-full">Akhiri diskusi · Mulai malam berikutnya</button>
+                @else
+                    <input type="hidden" name="phase" value="voting">
+                    <label class="block text-sm text-slate-300">Durasi voting (detik)
+                        <input class="input mt-1 w-full" type="number" name="seconds" min="1" max="3600" value="60" required>
+                    </label>
+                    <button class="btn btn-primary w-full">Akhiri diskusi · Mulai voting</button>
+                @endif
             </form>
-            <p class="text-xs text-slate-500">Default diskusi 3 menit dan voting 1 menit. Tombol di atas boleh ditekan sebelum timer habis.</p>
+            <p class="text-xs text-slate-500">
+                @if($firstDay)
+                    Default diskusi 3 menit. Tombol di atas boleh ditekan sebelum timer habis.
+                @else
+                    Default diskusi 3 menit dan voting 1 menit. Tombol di atas boleh ditekan sebelum timer habis.
+                @endif
+            </p>
 
         @elseif($step === 'voting')
             <div>
@@ -120,6 +140,7 @@
                 <div><p class="text-xs text-slate-400">Sisa waktu</p><div id="gm-clock" data-seconds="{{ $seconds }}" data-running="{{ $timer->status === 'running' ? '1' : '0' }}" class="text-4xl font-bold tabular-nums">{{ $clock }}</div></div>
                 <div class="text-right"><p class="text-xs text-slate-400">Suara masuk</p><b id="vote-count" class="text-2xl">{{ $votesCount }}</b></div>
             </div>
+            @include('werewolf.admin._votes')
             <form method="POST" action="{{ route('werewolf.admin.vote.close', $room->code) }}">@csrf
                 <button class="btn btn-primary w-full">Tutup voting & hitung suara</button>
             </form>
@@ -131,6 +152,7 @@
                 <p class="text-slate-300 mt-2">Bacakan hasilnya. Setelah moderator mengonfirmasi, pemain akan dieliminasi dan role-nya dapat diumumkan.</p>
             </div>
             <blockquote class="rounded-xl bg-amber-400/10 border border-amber-300/20 p-4">“Voting telah selesai. Pemain yang memperoleh suara terbanyak adalah {{ $pending->name }}.”</blockquote>
+            @include('werewolf.admin._votes')
             <form method="POST" action="{{ route('werewolf.admin.vote.confirm', $room->code) }}" class="space-y-3">@csrf
                 <label class="flex gap-2 items-center text-sm text-slate-300"><input type="checkbox" name="reveal_role" value="1"> Umumkan role pemain yang dieliminasi</label>
                 <button class="btn btn-primary w-full">Konfirmasi eliminasi</button>
@@ -142,6 +164,7 @@
                 <h2 class="text-2xl font-bold mt-1">{{ $room->announcement ?: 'Hasil voting sudah diproses.' }}</h2>
                 <p class="text-slate-300 mt-2">Lanjutkan ke malam berikutnya. Moderator akan memandu aksi Werewolf dan Doctor dari satu layar.</p>
             </div>
+            @include('werewolf.admin._votes')
             <form method="POST" action="{{ route('werewolf.admin.game-master.advance', $room->code) }}" class="space-y-2">@csrf
                 <input type="hidden" name="phase" value="night">
                 <label class="block text-sm text-slate-300">Durasi aksi malam (detik)
@@ -299,6 +322,7 @@
         </form>
     @endif
 </main>
+</div>
 @endsection
 @push('scripts')
 <script>
@@ -321,7 +345,11 @@
   setInterval(async () => {
     try {
       const r = await fetch("{{ route('werewolf.admin.game-master.votes', $room->code) }}", {headers: {Accept: 'application/json'}});
-      if (r.ok) el.textContent = (await r.json()).count;
+      if (r.ok) {
+        const j = await r.json();
+        el.textContent = j.count;
+        document.getElementById('vote-list').innerHTML = j.html;
+      }
     } catch (e) {}
   }, 2000);
 })();

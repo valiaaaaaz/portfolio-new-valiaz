@@ -20,17 +20,31 @@
         @endif
     });
 
+    let sending = false;
     document.addEventListener('click', async e => {
         if (e.target.closest('[data-toggle-role]')) { roleShown = !roleShown; applyRole(); return; }
         const vb = e.target.closest('[data-vote]');
-        if (!vb) return;
-        const r = await fetch("{{ route('werewolf.player.vote') }}", {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json', 'X-CSRF-TOKEN': CSRF, Accept: 'application/json'},
-            body: JSON.stringify({target_id: vb.dataset.vote}),
+        if (!vb || sending) return;
+        sending = true;
+        refresh.stop();
+        // Tandai pilihan seketika, sebelum server menjawab.
+        document.querySelectorAll('[data-vote]').forEach(b => {
+            b.classList.toggle('btn-primary', b === vb);
+            b.classList.toggle('btn-ghost', b !== vb);
         });
-        if (!r.ok) { const j = await r.json().catch(() => ({})); alert(j.error || 'Gagal mengirim suara.'); }
-        refresh();
+        try {
+            const r = await fetch("{{ route('werewolf.player.vote') }}", {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json', 'X-CSRF-TOKEN': CSRF, Accept: 'application/json'},
+                body: JSON.stringify({target_id: vb.dataset.vote}),
+            });
+            if (!r.ok) { const j = await r.json().catch(() => ({})); alert(j.error || 'Gagal mengirim suara.'); }
+        } catch (err) {
+            alert('Koneksi bermasalah, suara belum terkirim.');
+        } finally {
+            sending = false;
+            refresh(true); // samakan lagi dengan data server
+        }
     });
 </script>
 @endpush

@@ -157,9 +157,11 @@ class PlayerController extends Controller
         $timer = $room->timer;
         $role = $room->status !== 'waiting' ? $p->assignment()->with('role')->first()?->role : null;
         $players = $room->players()->orderBy('joined_at')->get();
-        $votes = $timer->phase_name === 'voting'
-            ? GameVote::with(['voter', 'target'])->where('room_id', $room->id)->where('voting_round', $room->voting_round)->get()
-            : collect();
+        // Pemain hanya butuh pilihannya sendiri; daftar lengkap hanya untuk Game Master.
+        $myVote = $timer->phase_name === 'voting'
+            ? GameVote::where('room_id', $room->id)->where('voting_round', $room->voting_round)
+                ->where('voter_player_id', $p->id)->value('target_player_id')
+            : null;
         $candidates = ($room->voting_open && $p->is_alive)
             ? $players->filter(fn ($x) => $x->is_alive && $x->id !== $p->id && (!$room->is_revote || in_array($x->id, $room->revote_ids ?? [])))
             : collect();
@@ -179,8 +181,8 @@ class PlayerController extends Controller
 
         return view('werewolf.player._live', [
             'p' => $p, 'room' => $room, 'timer' => $timer, 'role' => $role, 'players' => $players,
-            'votes' => $votes, 'candidates' => $candidates, 'seer' => $seer, 'all' => $all, 'lover' => $lover,
-            'myVote' => $votes->firstWhere('voter_player_id', $p->id)?->target_player_id,
+            'candidates' => $candidates, 'seer' => $seer, 'all' => $all, 'lover' => $lover,
+            'myVote' => $myVote === null ? null : (int) $myVote,
         ])->render();
     }
 
