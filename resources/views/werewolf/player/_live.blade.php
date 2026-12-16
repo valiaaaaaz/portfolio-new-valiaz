@@ -53,6 +53,10 @@
             </div>
         @endif
 
+        @if($lover)
+            <div class="card">💘 Pasanganmu: <b>{{ $lover->name }}</b>. Jika salah satu tewas, yang lain ikut tewas.</div>
+        @endif
+
         @if($seer->isNotEmpty())
             <div class="card">
                 <div class="font-semibold mb-2">Hasil pemeriksaanmu</div>
@@ -89,7 +93,7 @@
             @if($room->show_results)
                 <div class="card text-center">
                     <div class="text-sm text-slate-400">Pemenang</div>
-                    <div class="text-3xl font-extrabold">{{ $room->winner === 'village' ? 'Village' : ($room->winner === 'werewolf' ? 'Werewolf' : 'Diakhiri admin') }}</div>
+                    <div class="text-3xl font-extrabold">{{ $room->winnerLabel() }}</div>
                 </div>
                 <div class="card">
                     @foreach($all as $g)

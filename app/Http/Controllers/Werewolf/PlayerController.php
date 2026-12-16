@@ -171,9 +171,15 @@ class PlayerController extends Controller
             ? $room->assignments()->with(['player', 'role'])->get()
             : collect();
 
+        // Pasangan Cupid: tampilkan nama pasangan kepada kedua pemain.
+        $loverIds = $room->status !== 'waiting' ? $room->loverIds() : [];
+        $lover = in_array((int) $p->id, $loverIds, true)
+            ? $players->firstWhere('id', collect($loverIds)->first(fn ($i) => $i !== (int) $p->id))
+            : null;
+
         return view('werewolf.player._live', [
             'p' => $p, 'room' => $room, 'timer' => $timer, 'role' => $role, 'players' => $players,
-            'votes' => $votes, 'candidates' => $candidates, 'seer' => $seer, 'all' => $all,
+            'votes' => $votes, 'candidates' => $candidates, 'seer' => $seer, 'all' => $all, 'lover' => $lover,
             'myVote' => $votes->firstWhere('voter_player_id', $p->id)?->target_player_id,
         ])->render();
     }
@@ -214,4 +220,4 @@ class PlayerController extends Controller
 
         return response()->json(['ok' => true]);
     }
-}
+}   

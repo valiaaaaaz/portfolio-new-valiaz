@@ -34,25 +34,43 @@ class AdminController extends Controller
         return redirect()->route('werewolf.admin.lobby', $room->code);
     }
 
+    // ---- katalog role (dashboard) -----------------------------------------
+
+    public function roleCatalog()
+    {
+        return view('werewolf.admin.role-catalog', ['roles' => Role::orderBy('id')->get()]);
+    }
+
+    public function saveRoleCatalog(Request $r)
+    {
+        $data = $r->validate([
+            'roles' => 'required|array|min:1',
+            'roles.*.name' => 'required|string|max:40',
+            'roles.*.description' => 'nullable|string|max:500',
+            'roles.*.task_description' => 'nullable|string|max:500',
+        ]);
+
+        // Role dipakai semua room; jangan diubah saat ada permainan berjalan.
+        if (Room::where('status', 'started')->exists()) {
+            return back()->withErrors(['roles' => 'Role tidak bisa diubah saat ada permainan yang sedang berjalan.']);
+        }
+
+        $roles = Role::whereIn('id', array_keys($data['roles']))->get()->keyBy('id');
+        foreach ($data['roles'] as $id => $values) {
+            $roles->get((int) $id)?->update(Arr::only($values, ['name', 'description', 'task_description']));
+        }
+
+        return back()->with('ok', 'Role disimpan.');
+    }
+
+    // ---- lobby + jumlah role ----------------------------------------------
+
     public function lobby(string $code)
     {
         $room = Room::forAdmin($code);
-        return view('werewolf.admin.lobby', ['room' => $room, 'players' => $room->players()->orderBy('joined_at')->get()]);
-    }
-
-    public function players(string $code)
-    {
-        $room = Room::forAdmin($code);
-        return response()->json(['html' => view('werewolf.admin._players', [
-            'players' => $room->players()->orderBy('joined_at')->get(),
-        ])->render()]);
-    }
-
-    public function roles(string $code)
-    {
-        $room = Room::forAdmin($code);
-        return view('werewolf.admin.roles', [
+        return view('werewolf.admin.lobby', [
             'room' => $room,
+            'players' => $room->players()->orderBy('joined_at')->get(),
             'roles' => Role::orderBy('id')->get(),
             'qty' => $room->configs()->pluck('quantity', 'role_id'),
             'count' => $room->players()->count(),
@@ -60,14 +78,28 @@ class AdminController extends Controller
         ]);
     }
 
+    public function players(string $code)
+    {
+        $room = Room::forAdmin($code);
+        $players = $room->players()->orderBy('joined_at')->get();
+
+        return response()->json([
+            'count' => $players->count(),
+            'html' => view('werewolf.admin._players', ['players' => $players])->render(),
+        ]);
+    }
+
+    /** Halaman role per-room sudah digabung ke lobby. */
+    public function roles(string $code)
+    {
+        return redirect()->route('werewolf.admin.lobby', Room::forAdmin($code)->code);
+    }
+
     public function saveRoles(Request $r, string $code)
     {
         $data = $r->validate([
             'action' => 'nullable|in:save,auto,shuffle',
             'roles' => 'required|array|min:1',
-            'roles.*.name' => 'required|string|max:40',
-            'roles.*.description' => 'nullable|string|max:500',
-            'roles.*.task_description' => 'nullable|string|max:500',
             'roles.*.quantity' => 'required|integer|min:0|max:100',
         ]);
 
@@ -89,7 +121,7 @@ class AdminController extends Controller
                 }
 
                 $submittedIds = array_map('intval', array_keys($data['roles']));
-                $roles = Role::whereIn('id', $submittedIds)->lockForUpdate()->get()->keyBy('id');
+                $roles = Role::whereIn('id', $submittedIds)->get()->keyBy('id');
 
                 if ($roles->count() !== count(array_unique($submittedIds))) {
                     throw ValidationException::withMessages([
@@ -98,13 +130,8 @@ class AdminController extends Controller
                 }
 
                 foreach ($data['roles'] as $id => $values) {
-                    $id = (int) $id;
-                    $role = $roles->get($id);
-
-                    // Keep the existing behavior: role metadata is editable from this page.
-                    $role->update(Arr::only($values, ['name', 'description', 'task_description']));
                     $room->configs()->updateOrCreate(
-                        ['role_id' => $id],
+                        ['role_id' => (int) $id],
                         ['quantity' => (int) $values['quantity']]
                     );
                 }
@@ -293,15 +320,12 @@ class AdminController extends Controller
             ]);
         }
 
-        return redirect()->route('werewolf.admin.game', $gameStarted);
+        return redirect()->route('werewolf.admin.game-master', $gameStarted);
     }
 
     /**
      * Dynamic, conservative role curve. Werewolf + Alpha is kept around 25-30%
      * of the lobby. Village power roles are unlocked gradually as the lobby grows.
-     * Serial Killer is deliberately left at zero by auto-balance because this
-     * project's current win-condition engine does not yet implement a separate
-     * Serial Killer victory condition.
      */
     private function recommendedRoleQuantities(int $players, $roleByKey): array
     {
@@ -337,7 +361,7 @@ class AdminController extends Controller
         $set('mayor', $players >= 16 ? 1 : 0);
         $set('cupid', $players >= 18 ? 1 : 0);
         $set('jester', $players >= 20 ? 1 : 0);
-        $set('serial_killer', 0);
+        $set('serial_killer', $players >= 22 ? 1 : 0);
 
         $used = array_sum($quantities);
         $villagers = $players - $used;

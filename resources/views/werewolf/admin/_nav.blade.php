@@ -7,8 +7,7 @@
             <span class="text-[10px] tracking-widest px-2.5 py-1 rounded-full bg-amber-400/10 text-amber-200 border border-amber-300/15">{{ strtoupper($room->status) }}</span>
             <nav class="flex gap-2 ml-auto text-sm">
                 <a class="btn btn-ghost !py-1.5" href="{{ route('werewolf.admin.lobby', $room->code) }}">Lobby</a>
-                <a class="btn btn-ghost !py-1.5" href="{{ route('werewolf.admin.roles', $room->code) }}">Roles</a>
-                <a class="btn btn-ghost !py-1.5" href="{{ route('werewolf.admin.game', $room->code) }}">Game</a>
+                <a class="btn btn-ghost !py-1.5" href="{{ route('werewolf.admin.game-master', $room->code) }}">Game</a>
             </nav>
         @endisset
         <form method="POST" action="{{ route('werewolf.logout') }}" class="{{ isset($room) ? '' : 'ml-auto' }}">

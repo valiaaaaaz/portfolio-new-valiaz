@@ -2,11 +2,10 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\HomeController;
-use Illuminate\Support\Facades\Storage;
 
 use App\Http\Controllers\Werewolf\AdminController;
 use App\Http\Controllers\Werewolf\AuthController;
-use App\Http\Controllers\Werewolf\GameController;
+use App\Http\Controllers\Werewolf\GameMasterController;
 use App\Http\Controllers\Werewolf\PlayerController;
 use App\Http\Middleware\WerewolfAdmin;
 
@@ -47,24 +46,18 @@ Route::prefix('werewolf')->name('werewolf.')->group(function () {
         Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
         Route::post('/dashboard/rooms', [AdminController::class, 'create'])->name('rooms.store');
 
+        // Katalog role (nama, deskripsi, tugas) — di dashboard
+        Route::get('/roles', [AdminController::class, 'roleCatalog'])->name('role-catalog');
+        Route::post('/roles', [AdminController::class, 'saveRoleCatalog'])->name('role-catalog.save');
+
+        // Lobby + jumlah role per room
         Route::get('/room/{code}/admin', [AdminController::class, 'lobby'])->name('lobby');
         Route::get('/room/{code}/admin/players', [AdminController::class, 'players'])->name('players');
-        Route::get('/room/{code}/roles', [AdminController::class, 'roles'])->name('roles');
+        Route::get('/room/{code}/roles', [AdminController::class, 'roles'])->name('roles'); // redirect ke lobby
         Route::post('/room/{code}/roles', [AdminController::class, 'saveRoles'])->name('roles.save');
         Route::post('/room/{code}/roles/reset', [AdminController::class, 'resetRoles'])
             ->name('roles.reset');
         Route::post('/room/{code}/start', [AdminController::class, 'start'])->name('start');
-
-        Route::get('/room/{code}/game', [GameController::class, 'show'])->name('game');
-        Route::get('/room/{code}/game/live', [GameController::class, 'live'])->name('live');
-        Route::post('/room/{code}/game/phase', [GameController::class, 'phase'])->name('phase');
-        Route::post('/room/{code}/game/timer', [GameController::class, 'timer'])->name('timer');
-        Route::post('/room/{code}/game/night', [GameController::class, 'night'])->name('night');
-        Route::post('/room/{code}/game/seer', [GameController::class, 'seer'])->name('seer');
-        Route::post('/room/{code}/game/vote/close', [GameController::class, 'closeVoting'])->name('vote.close');
-        Route::post('/room/{code}/game/vote/confirm', [GameController::class, 'confirmElimination'])->name('vote.confirm');
-        Route::post('/room/{code}/game/end', [GameController::class, 'end'])->name('end');
-        Route::post('/room/{code}/game/reveal', [GameController::class, 'reveal'])->name('reveal');
 
         Route::get('/testing', [DeveloperTestingController::class, 'index'])->name('testing');
         Route::post('/testing/rooms', [DeveloperTestingController::class, 'create'])->name('testing.create');
@@ -72,36 +65,21 @@ Route::prefix('werewolf')->name('werewolf.')->group(function () {
         Route::post('/testing/stop', [DeveloperTestingController::class, 'stopImpersonating'])->name('testing.stop');
         Route::delete('/testing/room/{code}', [DeveloperTestingController::class, 'destroy'])->name('testing.destroy');
 
-        Route::get('/room/{code}/game-master', [
-            \App\Http\Controllers\Werewolf\GameMasterController::class,
-            'show'
-        ])->name('game-master');
-
-        Route::post('/room/{code}/game-master/roles-confirm', [
-            \App\Http\Controllers\Werewolf\GameMasterController::class,
-            'confirmRoles'
-        ])->name('game-master.roles-confirm');
-
-        Route::post('/room/{code}/game-master/intro-complete', [
-            \App\Http\Controllers\Werewolf\GameMasterController::class,
-            'finishIntro'
-        ])->name('game-master.intro-complete');
-
-        Route::post('/room/{code}/game-master/advance', [
-            \App\Http\Controllers\Werewolf\GameMasterController::class,
-            'advance'
-        ])->name('game-master.advance');
-
-        Route::post('/room/{code}/game-master/night-action', [
-            \App\Http\Controllers\Werewolf\GameMasterController::class,
-            'saveNightAction'
-        ])->name('game-master.night-action');
-
-        Route::post('/room/{code}/game-master/night-resolve', [
-            \App\Http\Controllers\Werewolf\GameMasterController::class,
-            'resolveNight'
-        ])->name('game-master.night-resolve');
-
-
+        // Game Master: satu-satunya panel permainan. Nama "game" dipertahankan agar link lama tetap jalan.
+        Route::controller(GameMasterController::class)->prefix('/room/{code}')->group(function () {
+            Route::get('/game', 'show')->name('game');
+            Route::get('/game-master', 'show')->name('game-master');
+            Route::get('/game-master/votes', 'votes')->name('game-master.votes');
+            Route::post('/game-master/roles-confirm', 'confirmRoles')->name('game-master.roles-confirm');
+            Route::post('/game-master/intro-complete', 'finishIntro')->name('game-master.intro-complete');
+            Route::post('/game-master/advance', 'advance')->name('game-master.advance');
+            Route::post('/game-master/night-action', 'saveNightAction')->name('game-master.night-action');
+            Route::post('/game-master/night-resolve', 'resolveNight')->name('game-master.night-resolve');
+            Route::post('/game-master/hunter', 'hunterShoot')->name('game-master.hunter');
+            Route::post('/game/vote/close', 'closeVoting')->name('vote.close');
+            Route::post('/game/vote/confirm', 'confirmElimination')->name('vote.confirm');
+            Route::post('/game/end', 'end')->name('end');
+            Route::post('/game/reveal', 'reveal')->name('reveal');
+        });
     });
 });

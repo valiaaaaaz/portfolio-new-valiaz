@@ -60,7 +60,7 @@
                     <div class="row">
                         <a class="btn" style="padding:10px 12px;border-radius:8px" href="{{ route('werewolf.admin.roles', $room->code) }}">Atur role</a>
                         @if ($room->status !== 'waiting')
-                            <a class="btn" style="padding:10px 12px;border-radius:8px" href="{{ route('werewolf.admin.game', $room->code) }}">Panel game</a>
+                            return redirect()->route('werewolf.admin.game-master', $gameStarted);
                         @endif
                     </div>
                 </div>

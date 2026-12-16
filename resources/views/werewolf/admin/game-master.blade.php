@@ -14,6 +14,7 @@
         'voting' => ['04', 'Voting'],
         'elimination' => ['05', 'Konfirmasi hasil'],
         'voting-result' => ['05', 'Hasil voting'],
+        'hunter' => ['05', 'Tembakan Hunter'],
         'night-actions' => ['06', 'Aksi malam'],
         'night-result' => ['07', 'Hasil malam'],
         'finished' => ['08', 'Permainan selesai'],
@@ -70,11 +71,22 @@
             </div>
             <blockquote class="rounded-xl bg-indigo-400/10 border border-indigo-300/20 p-4 text-lg leading-relaxed">“Malam telah tiba. Seluruh warga desa, silakan pejamkan mata. Para Werewolf, silakan buka mata dan kenali rekan satu kelompok kalian. Jangan bersuara. Jika sudah saling mengenali, silakan pejamkan mata kembali. Semua pemain tetap diam sampai saya membangunkan kalian.”</blockquote>
             <div class="rounded-xl bg-white/5 p-3 text-sm text-slate-300">Moderator: beri waktu secukupnya untuk Werewolf saling mengenali. Malam pengenalan ini tidak mencatat korban.</div>
+            @if($cupidNeeded)
+                <form method="POST" action="{{ route('werewolf.admin.game-master.night-action', $room->code) }}" class="space-y-3 rounded-xl bg-pink-400/10 border border-pink-300/20 p-4">@csrf
+                    <input type="hidden" name="kind" value="cupid">
+                    <p>“Cupid, silakan buka mata dan tunjuk dua pemain yang menjadi pasangan. Setelah itu pejamkan mata kembali.”</p>
+                    <select class="input w-full" name="target" required><option value="">Pasangan 1</option>@foreach($alive as $a)<option value="{{ $a->player->id }}">{{ $a->player->name }}</option>@endforeach</select>
+                    <select class="input w-full" name="target2" required><option value="">Pasangan 2</option>@foreach($alive as $a)<option value="{{ $a->player->id }}">{{ $a->player->name }}</option>@endforeach</select>
+                    <button class="btn btn-primary w-full">Simpan pasangan</button>
+                </form>
+            @elseif($loverNames->isNotEmpty())
+                <div class="rounded-xl bg-pink-400/10 p-3 text-sm">Pasangan: <b>{{ $loverNames->implode(' & ') }}</b></div>
+            @endif
             <form method="POST" action="{{ route('werewolf.admin.game-master.intro-complete', $room->code) }}" class="space-y-3">@csrf
                 <label class="block text-sm text-slate-300">Durasi diskusi pagi (detik)
                     <input class="input mt-1 w-full" type="number" name="seconds" min="1" max="10800" value="180" required>
                 </label>
-                <button class="btn btn-primary w-full">Pengenalan selesai · Bangunkan warga</button>
+                <button class="btn btn-primary w-full" {{ $cupidNeeded ? 'disabled' : '' }}>Pengenalan selesai · Bangunkan warga</button>
             </form>
 
         @elseif($step === 'day')
@@ -106,7 +118,7 @@
             <blockquote class="rounded-xl bg-violet-400/10 border border-violet-300/20 p-4 text-lg">“Waktu diskusi selesai. Sekarang pilih satu pemain yang menurut kalian paling mencurigakan. Waktu voting dimulai sekarang.”</blockquote>
             <div class="rounded-xl bg-slate-950/60 p-4 flex items-center justify-between">
                 <div><p class="text-xs text-slate-400">Sisa waktu</p><div id="gm-clock" data-seconds="{{ $seconds }}" data-running="{{ $timer->status === 'running' ? '1' : '0' }}" class="text-4xl font-bold tabular-nums">{{ $clock }}</div></div>
-                <div class="text-right"><p class="text-xs text-slate-400">Suara masuk</p><b class="text-2xl">{{ $votesCount }}</b></div>
+                <div class="text-right"><p class="text-xs text-slate-400">Suara masuk</p><b id="vote-count" class="text-2xl">{{ $votesCount }}</b></div>
             </div>
             <form method="POST" action="{{ route('werewolf.admin.vote.close', $room->code) }}">@csrf
                 <button class="btn btn-primary w-full">Tutup voting & hitung suara</button>
@@ -138,6 +150,18 @@
                 <button class="btn btn-primary w-full">Mulai malam berikutnya</button>
             </form>
 
+        @elseif($step === 'hunter')
+            <div>
+                <p class="text-xs uppercase tracking-widest text-orange-300">Hunter tewas</p>
+                <h2 class="text-2xl font-bold mt-1">{{ $hunter->player->name }} adalah Hunter</h2>
+                <p class="text-slate-300 mt-2">Hunter membawa satu pemain bersamanya sebelum pergi.</p>
+            </div>
+            <blockquote class="rounded-xl bg-orange-400/10 border border-orange-300/20 p-4">“Hunter, kamu tereliminasi. Tunjuk satu pemain yang ikut tewas bersamamu.”</blockquote>
+            <form method="POST" action="{{ route('werewolf.admin.game-master.hunter', $room->code) }}" class="space-y-3">@csrf
+                <select class="input w-full" name="target" required><option value="">Pilih pemain</option>@foreach($alive as $a)<option value="{{ $a->player->id }}">{{ $a->player->name }}</option>@endforeach</select>
+                <button class="btn btn-primary w-full">Tembak</button>
+            </form>
+
         @elseif($step === 'night-actions')
             <div>
                 <p class="text-xs uppercase tracking-widest text-red-300">Malam ke-{{ $room->night_no }}</p>
@@ -150,6 +174,12 @@
                 @elseif($nightStep === 'protector')
                     <h2 class="text-2xl font-bold mt-1">{{ $protector->role->name }}, bangun!</h2>
                     <p class="text-slate-300 mt-2">Minta {{ $protector->role->name }} menunjuk satu pemain yang ingin dilindungi.</p>
+                @elseif($nightStep === 'serial_killer')
+                    <h2 class="text-2xl font-bold mt-1">Serial Killer, bangun!</h2>
+                    <p class="text-slate-300 mt-2">Minta Serial Killer menunjuk satu pemain yang ingin dibunuh.</p>
+                @elseif($nightStep === 'witch')
+                    <h2 class="text-2xl font-bold mt-1">Witch, bangun!</h2>
+                    <p class="text-slate-300 mt-2">Beritahu Witch korban Werewolf, lalu tanyakan apakah ia memakai ramuan.</p>
                 @else
                     <h2 class="text-2xl font-bold mt-1">Semua aksi malam selesai</h2>
                     <p class="text-slate-300 mt-2">Periksa ringkasan rahasia di bawah, lalu proses hasil malam.</p>
@@ -193,6 +223,27 @@
                     </label>
                     <button class="btn btn-primary w-full">Simpan perlindungan · Lanjut</button>
                 </form>
+            @elseif($nightStep === 'serial_killer')
+                <blockquote class="rounded-xl bg-red-400/10 border border-red-300/20 p-4">“Serial Killer, silakan buka mata. Tunjuk satu pemain yang ingin kamu bunuh. Setelah itu pejamkan mata kembali.”</blockquote>
+                <form method="POST" action="{{ route('werewolf.admin.game-master.night-action', $room->code) }}" class="space-y-3">@csrf
+                    <input type="hidden" name="kind" value="sk">
+                    <select class="input w-full" name="target" required><option value="">Pilih pemain</option>@foreach($alive as $a)<option value="{{ $a->player->id }}">{{ $a->player->name }}</option>@endforeach</select>
+                    <button class="btn btn-primary w-full">Simpan pilihan · Lanjut</button>
+                </form>
+            @elseif($nightStep === 'witch')
+                <blockquote class="rounded-xl bg-fuchsia-400/10 border border-fuchsia-300/20 p-4">“Witch, silakan buka mata. Korban Werewolf malam ini: {{ $wolfVictim ?? 'tidak ada' }}. Apakah kamu ingin memakai ramuan?”</blockquote>
+                <form method="POST" action="{{ route('werewolf.admin.game-master.night-action', $room->code) }}" class="space-y-3">@csrf
+                    <input type="hidden" name="kind" value="witch">
+                    @if($potions['heal'] && $wolfVictim)
+                        <label class="flex gap-2 items-center text-sm text-slate-300"><input type="checkbox" name="heal" value="1"> Ramuan penyembuh: selamatkan {{ $wolfVictim }}</label>
+                    @endif
+                    @if($potions['poison'])
+                        <label class="block text-sm text-slate-300">Ramuan racun
+                            <select class="input mt-1 w-full" name="poison"><option value="">Tidak meracuni</option>@foreach($alive as $a)<option value="{{ $a->player->id }}">{{ $a->player->name }}</option>@endforeach</select>
+                        </label>
+                    @endif
+                    <button class="btn btn-primary w-full">Simpan · Lanjut</button>
+                </form>
             @else
                 <blockquote class="rounded-xl bg-emerald-400/10 border border-emerald-300/20 p-4">“Semua pemain, tetap pejamkan mata. Malam segera berakhir.”</blockquote>
                 <form method="POST" action="{{ route('werewolf.admin.game-master.night-resolve', $room->code) }}" class="space-y-3">@csrf
@@ -223,10 +274,15 @@
         @else
             <div>
                 <p class="text-xs uppercase tracking-widest text-emerald-300">Permainan selesai</p>
-                <h2 class="text-2xl font-bold mt-1">{{ $room->winner === 'village' ? 'Warga desa menang!' : ($room->winner === 'werewolf' ? 'Werewolf menang!' : 'Permainan diakhiri') }}</h2>
-                <p class="text-slate-300 mt-2">Tampilkan hasil akhir kepada pemain melalui menu hasil permainan.</p>
+                <h2 class="text-2xl font-bold mt-1">{{ $room->winner ? $room->winnerLabel() . ' menang!' : 'Permainan diakhiri' }}</h2>
             </div>
-            <a class="btn btn-primary w-full text-center" href="{{ route('werewolf.admin.game', $room->code) }}">Lihat ringkasan permainan</a>
+            @if($room->show_results)
+                <p class="text-emerald-300">Hasil akhir sudah ditampilkan ke pemain.</p>
+            @else
+                <form method="POST" action="{{ route('werewolf.admin.reveal', $room->code) }}">@csrf
+                    <button class="btn btn-primary w-full">Tampilkan hasil akhir ke pemain</button>
+                </form>
+            @endif
         @endif
     </section>
 
@@ -235,6 +291,12 @@
             <div class="flex items-center justify-between text-sm"><span class="text-slate-400">Pemain masih hidup</span><b>{{ $aliveCount }} / {{ $playerCount }}</b></div>
             <div class="flex flex-wrap gap-2 mt-2">@foreach($alive as $a)<span class="rounded-full bg-white/5 px-3 py-1 text-sm">{{ $a->player->name }}</span>@endforeach</div>
         </section>
+    @endif
+
+    @if($step !== 'finished')
+        <form method="POST" action="{{ route('werewolf.admin.end', $room->code) }}" onsubmit="return confirm('Akhiri permainan sekarang?')">@csrf
+            <button class="text-sm text-slate-500 hover:text-red-300">Akhiri permainan</button>
+        </form>
     @endif
 </main>
 @endsection
@@ -250,6 +312,18 @@
   render();
   const tick = () => { remaining = Math.max(0, remaining - 1); render(); if (remaining > 0) window.setTimeout(tick, 1000); };
   window.setTimeout(tick, 1000);
+})();
+</script>
+<script>
+(() => {
+  const el = document.getElementById('vote-count');
+  if (!el) return;
+  setInterval(async () => {
+    try {
+      const r = await fetch("{{ route('werewolf.admin.game-master.votes', $room->code) }}", {headers: {Accept: 'application/json'}});
+      if (r.ok) el.textContent = (await r.json()).count;
+    } catch (e) {}
+  }, 2000);
 })();
 </script>
 @endpush

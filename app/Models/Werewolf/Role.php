@@ -21,22 +21,22 @@ class Role extends Model
 
             'doctor' => 'Kamu adalah Doctor. Setiap malam, pilih satu pemain untuk dilindungi dari serangan Werewolf.',
 
-            'witch' => 'Kamu adalah Witch. Kamu memiliki ramuan khusus yang dapat digunakan sesuai aturan permainan. Tanyakan kepada moderator kapan kemampuanmu dapat digunakan.',
+            'witch' => 'Kamu adalah Witch. Kamu punya satu ramuan penyembuh dan satu ramuan racun, masing-masing hanya sekali seumur game. Moderator akan memberitahu korban Werewolf malam itu.',
 
-            'hunter' => 'Kamu adalah Hunter. Kamu memiliki kemampuan khusus untuk membawa pemain lain bersamamu ketika tereliminasi, sesuai aturan permainan.',
+            'hunter' => 'Kamu adalah Hunter. Jika tewas karena apa pun, kamu boleh membawa satu pemain bersamamu.',
 
             'bodyguard' => 'Kamu adalah Bodyguard. Setiap malam, pilih atau lindungi pemain sesuai aturan moderator untuk mencegah mereka terbunuh.',
 
-            'mayor' => 'Kamu adalah Mayor. Identitasmu memiliki pengaruh khusus dalam pemungutan suara. Gunakan hak suaramu dengan bijak untuk membantu desa.',
+            'mayor' => 'Kamu adalah Mayor. Suaramu bernilai dua saat voting. Gunakan dengan bijak untuk membantu desa.',
 
             'villager' => 'Kamu adalah Villager biasa. Kamu tidak memiliki kemampuan khusus pada malam hari. Berdiskusilah dengan pemain lain dan gunakan suaramu untuk menemukan Werewolf.',
 
             // NEUTRAL TEAM
-            'jester' => 'Kamu adalah Jester. Kamu memiliki tujuan kemenangan sendiri. Cobalah mencapai kondisi kemenangan khusus yang ditentukan dalam aturan permainan.',
+            'jester' => 'Kamu adalah Jester. Kamu menang jika berhasil dieliminasi lewat voting siang hari.',
 
-            'cupid' => 'Kamu adalah Cupid. Pada awal permainan, pilih dua pemain untuk menjadi pasangan. Ikuti arahan moderator mengenai aturan pasangan dan konsekuensinya.',
+            'cupid' => 'Kamu adalah Cupid. Di malam pertama kamu memilih dua pemain sebagai pasangan. Jika salah satu tewas, yang lain ikut tewas.',
 
-            'serial_killer' => 'Kamu adalah Serial Killer. Kamu bekerja sendiri dan memiliki tujuan untuk mengeliminasi pemain lain. Jangan sampai identitasmu diketahui oleh pemain lainnya.',
+            'serial_killer' => 'Kamu adalah Serial Killer. Tiap malam kamu membunuh satu pemain. Kamu menang jika tersisa sendirian atau tinggal berdua. Jangan sampai identitasmu diketahui.',
 
             default => 'Ikuti arahan moderator untuk menggunakan kemampuanmu.',
         };
