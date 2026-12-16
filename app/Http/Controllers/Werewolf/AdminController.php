@@ -16,8 +16,11 @@ class AdminController extends Controller
 {
     public function dashboard()
     {
+        // Room selesai yang hasilnya sudah ditampilkan ke pemain tidak ditampilkan lagi.
         return view('werewolf.admin.dashboard', [
-            'rooms' => Room::where('admin_id', Auth::id())->withCount('players')->latest()->get(),
+            'rooms' => Room::where('admin_id', Auth::id())
+                ->whereNot(fn ($q) => $q->where('status', 'finished')->where('show_results', true))
+                ->withCount('players')->latest()->get(),
         ]);
     }
 
@@ -32,6 +35,15 @@ class AdminController extends Controller
         $room->timer()->create(['phase_name' => 'lobby']);
         $room->log('room', 'Room dibuat.');
         return redirect()->route('werewolf.admin.lobby', $room->code);
+    }
+
+    public function destroy(string $code)
+    {
+        $room = Room::forAdmin($code);
+        $name = $room->name;
+        $room->delete(); // pemain, role, vote, dan log ikut terhapus lewat foreign key cascade
+
+        return redirect()->route('werewolf.admin.dashboard')->with('ok', "Room {$name} dihapus.");
     }
 
     // ---- katalog role (dashboard) -----------------------------------------

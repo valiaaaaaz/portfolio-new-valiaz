@@ -45,6 +45,7 @@ Route::prefix('werewolf')->name('werewolf.')->group(function () {
     Route::middleware(WerewolfAdmin::class)->name('admin.')->group(function () {
         Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
         Route::post('/dashboard/rooms', [AdminController::class, 'create'])->name('rooms.store');
+        Route::delete('/dashboard/rooms/{code}', [AdminController::class, 'destroy'])->name('rooms.destroy');
 
         // Katalog role (nama, deskripsi, tugas) — di dashboard
         Route::get('/roles', [AdminController::class, 'roleCatalog'])->name('role-catalog');
